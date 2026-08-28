@@ -1,5 +1,7 @@
 package org.springframework.samples.petclinic.web;
 
+import java.util.Arrays;
+
 import org.assertj.core.util.Lists;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,7 +14,11 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.is;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -85,6 +91,34 @@ class OwnerControllerTests {
             .andExpect(model().attributeHasFieldErrors("owner", "address"))
             .andExpect(model().attributeHasFieldErrors("owner", "telephone"))
             .andExpect(view().name("owners/createOrUpdateOwnerForm"));
+    }
+
+    @Test
+    void testProcessCreationFormHasErrorsForOverLengthFields() throws Exception {
+        clearInvocations(this.clinicService);
+
+        mockMvc.perform(post("/owners/new")
+            .param("firstName", repeat('a', 31))
+            .param("lastName", repeat('d', 31))
+            .param("address", repeat('b', 256))
+            .param("city", repeat('c', 81))
+            .param("telephone", "01316761638")
+        )
+            .andExpect(status().isOk())
+            .andExpect(model().attributeHasErrors("owner"))
+            .andExpect(model().attributeHasFieldErrorCode("owner", "firstName", "Size"))
+            .andExpect(model().attributeHasFieldErrorCode("owner", "lastName", "Size"))
+            .andExpect(model().attributeHasFieldErrorCode("owner", "address", "Size"))
+            .andExpect(model().attributeHasFieldErrorCode("owner", "city", "Size"))
+            .andExpect(view().name("owners/createOrUpdateOwnerForm"));
+
+        verify(this.clinicService, never()).saveOwner(any(Owner.class));
+    }
+
+    private static String repeat(char c, int times) {
+        char[] chars = new char[times];
+        Arrays.fill(chars, c);
+        return new String(chars);
     }
 
     @Test

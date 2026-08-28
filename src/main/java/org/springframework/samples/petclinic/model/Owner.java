@@ -28,6 +28,7 @@ import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.validation.constraints.Digits;
 import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.Size;
 
 import org.springframework.beans.support.MutableSortDefinition;
 import org.springframework.beans.support.PropertyComparator;
@@ -46,10 +47,12 @@ import org.springframework.core.style.ToStringCreator;
 public class Owner extends Person {
     @Column(name = "address")
     @NotEmpty
+    @Size(max = 255, message = "must not exceed 255 characters")
     private String address;
 
     @Column(name = "city")
     @NotEmpty
+    @Size(max = 80, message = "must not exceed 80 characters")
     private String city;
 
     @Column(name = "telephone")
