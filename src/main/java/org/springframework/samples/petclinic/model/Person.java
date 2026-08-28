@@ -35,6 +35,7 @@ public class Person extends BaseEntity {
 
     @Column(name = "last_name")
     @NotEmpty
+    @Size(max = 30, message = "must not exceed 30 characters")
     protected String lastName;
 
     public String getFirstName() {

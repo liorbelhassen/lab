@@ -99,7 +99,7 @@ class OwnerControllerTests {
 
         mockMvc.perform(post("/owners/new")
             .param("firstName", repeat('a', 31))
-            .param("lastName", "Bloggs")
+            .param("lastName", repeat('d', 31))
             .param("address", repeat('b', 256))
             .param("city", repeat('c', 81))
             .param("telephone", "01316761638")
@@ -107,6 +107,7 @@ class OwnerControllerTests {
             .andExpect(status().isOk())
             .andExpect(model().attributeHasErrors("owner"))
             .andExpect(model().attributeHasFieldErrorCode("owner", "firstName", "Size"))
+            .andExpect(model().attributeHasFieldErrorCode("owner", "lastName", "Size"))
             .andExpect(model().attributeHasFieldErrorCode("owner", "address", "Size"))
             .andExpect(model().attributeHasFieldErrorCode("owner", "city", "Size"))
             .andExpect(view().name("owners/createOrUpdateOwnerForm"));
